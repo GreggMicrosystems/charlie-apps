@@ -6,22 +6,33 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Uke Test">
 <title>Mic and sound test</title>
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/charlie.css">
 <style>
-body{margin:0;font:18px/1.5 -apple-system,system-ui,sans-serif;background:#ffe3ef;color:#4a1030;text-align:center;padding:32px 16px}
-h1{font-size:32px;margin:0 0 8px}
-button{font:inherit;font-size:22px;border:0;border-radius:20px;padding:18px 28px;margin:8px;background:#e8478b;color:#fff;min-width:88px}
+body{margin:0;font:18px/1.5 var(--font-read);background:var(--paper);color:var(--plum);text-align:center;padding:24px 16px}
+.nav{display:flex;justify-content:space-between;align-items:center;max-width:720px;margin:0 auto}
+.nav a{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:999px;background:#fff;box-shadow:0 5px 0 var(--petal)}
+.nav a img{width:46px;height:46px;object-fit:contain}
+.hero{height:120px}
+h1{font:600 36px/1.1 var(--font-display);margin:8px 0}
+h1 small{display:block;font:400 18px var(--font-read);color:var(--plum-soft)}
+button{font:600 26px var(--font-display);border:0;border-radius:24px;padding:14px 24px;margin:8px;background:var(--pink);color:#fff;min-width:88px;min-height:88px;box-shadow:0 6px 0 var(--pink-deep);display:inline-flex;align-items:center;gap:8px}
+button:active{transform:translateY(6px);box-shadow:none}
+[data-f]{background:#fff;color:var(--plum);box-shadow:0 6px 0 var(--petal)}
+[data-f] img{width:40px;height:28px;object-fit:contain}
 .row{display:flex;flex-wrap:wrap;justify-content:center}
-#meter{height:28px;max-width:480px;margin:16px auto;background:#fff;border-radius:14px;overflow:hidden}
-#bar{height:100%;width:0;background:#e8478b;transition:width .05s}
-#note{font-size:64px;font-weight:700;min-height:80px}
-#log{font-size:15px;color:#7a3355;white-space:pre-line}
+#meter{height:28px;max-width:480px;margin:16px auto;background:var(--blush);border-radius:14px;overflow:hidden}
+#bar{height:100%;width:0;background:var(--pink);transition:width .05s}
+#note{font:600 64px var(--font-display);min-height:80px;color:var(--pink-deep)}
+#log{font-size:15px;color:var(--plum-soft);white-space:pre-line}
 </style>
 </head>
 <body>
-<h1>Mic and sound test</h1>
+<div class="nav"><a href="../" aria-label="Home"><img src="../assets/icons/icon-home.png" alt=""></a><img class="hero" src="../assets/icons/icon-ukulele.png" alt=""><span style="width:72px"></span></div>
+<h1>Mic and sound test<small>Test du micro et du son</small></h1>
 <p>Step 1: tap a string to hear it. Step 2: tap Start mic and pluck the ukulele.</p>
 <div class="row">
-<button data-f="392">G</button><button data-f="261.63">C</button><button data-f="329.63">E</button><button data-f="440">A</button>
+<button data-f="392" aria-label="Hear G"><img src="../assets/icons/icon-hear.png" alt="">G</button><button data-f="261.63" aria-label="Hear C"><img src="../assets/icons/icon-hear.png" alt="">C</button><button data-f="329.63" aria-label="Hear E"><img src="../assets/icons/icon-hear.png" alt="">E</button><button data-f="440" aria-label="Hear A"><img src="../assets/icons/icon-hear.png" alt="">A</button>
 </div>
 <button id="mic">Start mic</button>
 <div id="meter"><div id="bar"></div></div>
@@ -35,7 +46,7 @@ const ac=()=>ctx||(ctx=new (window.AudioContext||window.webkitAudioContext)());
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
   try{const c=ac();c.resume();const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=+b.dataset.f;
   g.gain.setValueAtTime(.5,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+1.5);
-  o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+1.5);log('Sound OK: '+b.textContent)}catch(e){log('Sound FAILED: '+e.message)}
+  o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+1.5);log('Sound OK: '+b.textContent.trim())}catch(e){log('Sound FAILED: '+e.message)}
 });
 const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 function pitch(buf,sr){let n=buf.length,rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/n);if(rms<.01)return[-1,rms];

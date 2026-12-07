@@ -1,2 +1,34 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Charlie's Apps</title></head>
-<body style="font:20px system-ui;background:#ffe3ef;color:#4a1030;text-align:center;padding:40px"><h1>Charlie's Apps</h1><p><a href="ukulele/mic-test.html">Ukulele mic test</a></p></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Charlie">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<title>Charlie's Apps</title>
+<link rel="stylesheet" href="assets/charlie.css">
+<style>
+body{margin:0;background:var(--paper);color:var(--plum);font-family:var(--font-read);min-height:100vh}
+.top{display:flex;align-items:center;gap:16px;padding:28px 28px 0}
+.top .mark{height:64px}
+.top .name{height:52px}
+.hi{padding:6px 32px 0;font-size:22px;color:var(--plum-soft)}
+.hi b{color:var(--pink-deep)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;padding:28px}
+.app{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:220px;border-radius:28px;background:#fff;box-shadow:0 7px 0 var(--petal);text-decoration:none;color:var(--plum)}
+.app:active{transform:translateY(6px);box-shadow:none}
+.app img{height:110px;width:150px;object-fit:contain}
+.app b{font:600 30px var(--font-display)}
+.app span{font-size:18px;color:var(--plum-soft)}
+</style>
+</head>
+<body>
+<div class="top"><img class="mark" src="assets/mark.png" alt=""><img class="name" src="assets/icons/icon-name.png" alt="Charlie"></div>
+<p class="hi">Bonjour, <b>Charlie</b> ! What do you want to do?</p>
+<div class="grid">
+<a class="app" href="ukulele/mic-test.html"><img src="assets/icons/icon-ukulele.png" alt=""><b>Ukulele</b><span>le ukulélé</span></a>
+<a class="app" href="https://claude.ai/artifact/2W83pSipdMn4cNhT5wzZ3W"><img src="assets/icons/icon-draw.png" alt=""><b>Draw</b><span>dessiner</span></a>
+</div>
+</body>
+</html>

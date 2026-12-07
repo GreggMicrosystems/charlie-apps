@@ -1,0 +1,92 @@
+/* Charlie Design System v1. Paste into the <style> of any Charlie app. */
+@import url('https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@400;600&display=swap');
+
+:root {
+  /* Color */
+  --paper: #FFF7FA;        /* page background */
+  --surface: #FFFFFF;      /* cards, canvas */
+  --blush: #FFE3EF;        /* soft fills, secondary buttons */
+  --petal: #FFC2DC;        /* borders, tracks */
+  --pink: #E8307F;         /* primary, brand */
+  --pink-deep: #B3165F;    /* pressed edge, pink text */
+  --on-pink: #FFFFFF;      /* text on pink, 24px bold min */
+  --plum: #3D1F3A;         /* main text */
+  --plum-soft: #7A4F6E;    /* secondary text */
+  --sunshine: #FFC93C;     /* rewards, stars */
+  --mint: #5ED3B5;         /* success, in tune */
+  --sky: #7CC4F2;          /* calm, info, flat */
+  --lavender: #C4ADF7;     /* magic, sharp */
+  --tangerine: #FF8A3D;    /* her orange, warm accents */
+  --violet: #7B4FD6;       /* her spiral purple, lines and icons */
+  --scrim: rgba(61,31,58,0.45);
+
+  /* Type */
+  --font-display: "Fredoka", "Baloo 2", ui-rounded, system-ui, sans-serif;
+  --font-read: "Andika", "Fredoka", ui-rounded, system-ui, sans-serif;
+  --text-hero: 600 56px/60px var(--font-display);
+  --text-title: 600 40px/46px var(--font-display);
+  --text-heading: 600 30px/36px var(--font-display);
+  --text-button: 600 26px/30px var(--font-display);
+  --text-body: 400 24px/34px var(--font-read);
+  --text-label: 700 20px/26px var(--font-read);
+  --text-caption: 400 18px/24px var(--font-read);
+
+  /* Space */
+  --space-1: 8px; --space-2: 12px; --space-3: 16px;
+  --space-4: 24px; --space-5: 32px; --space-6: 48px;
+
+  /* Radius */
+  --radius-sm: 12px; --radius-md: 20px; --radius-lg: 32px; --radius-pill: 999px;
+
+  /* Touch */
+  --tap-min: 64px; --tap-main: 88px; --tap-hero: 120px;
+  --hold-confirm: 800ms;
+
+  /* Shadow */
+  --shadow-press: 0 6px 0 var(--pink-deep);
+  --shadow-press-soft: 0 6px 0 var(--petal);
+  --shadow-card: 0 10px 30px rgba(179,22,95,0.12);
+
+  /* Motion */
+  --ease-bounce: cubic-bezier(.34,1.56,.64,1);
+  --dur-tap: 120ms; --dur-pop: 280ms;
+}
+
+html, body {
+  margin: 0; background: var(--paper); color: var(--plum);
+  font: var(--text-body);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation; /* no double-tap zoom */
+}
+
+/* Buttons */
+.ch-btn {
+  font: var(--text-button);
+  min-height: var(--tap-main); min-width: var(--tap-main);
+  padding: 0 var(--space-5);
+  border: 0; border-radius: var(--radius-md);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+  cursor: pointer;
+  transition: transform var(--dur-tap) ease, box-shadow var(--dur-tap) ease;
+}
+.ch-btn-primary { background: var(--pink); color: var(--on-pink); box-shadow: var(--shadow-press); }
+.ch-btn-soft    { background: var(--blush); color: var(--pink-deep); box-shadow: var(--shadow-press-soft); }
+.ch-btn-yay     { background: var(--sunshine); color: var(--plum); box-shadow: 0 6px 0 #D9A21A; }
+.ch-btn:active  { transform: translateY(6px); box-shadow: none; }
+.ch-btn-hero    { min-height: var(--tap-hero); font: var(--text-title); border-radius: var(--radius-lg); padding: 0 var(--space-6); }
+.ch-btn-round   { width: var(--tap-main); padding: 0; border-radius: var(--radius-pill); }
+.ch-btn:focus-visible { outline: 4px solid var(--pink-deep); outline-offset: 4px; }
+
+/* Cards, chips */
+.ch-card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-4); }
+.ch-chip { min-height: var(--tap-min); padding: 0 var(--space-4); border-radius: var(--radius-pill);
+  background: var(--blush); color: var(--plum); font: var(--text-label);
+  display: inline-flex; align-items: center; border: 3px solid transparent; }
+.ch-chip[aria-pressed="true"] { border-color: var(--pink); background: var(--surface); }
+
+/* Pop-in for rewards */
+@keyframes ch-pop { 0% { transform: scale(.6); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+.ch-pop { animation: ch-pop var(--dur-pop) var(--ease-bounce) both; }
+@media (prefers-reduced-motion: reduce) { .ch-pop { animation: none; } .ch-btn { transition: none; } }
