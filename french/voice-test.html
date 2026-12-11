@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="French Test">
+<title>French voice and recording test</title>
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/charlie.css">
+<style>
+body{margin:0;font:18px/1.5 var(--font-read);background:var(--paper);color:var(--plum);padding:24px 16px}
+main{max-width:760px;margin:0 auto}
+.nav a{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:999px;background:#fff;box-shadow:0 5px 0 var(--petal)}
+.nav a img{width:46px;height:46px;object-fit:contain}
+h1{font:600 34px/1.1 var(--font-display);margin:12px 0 4px}
+h2{font:600 26px var(--font-display);margin:28px 0 6px;color:var(--pink-deep)}
+p{margin:4px 0}
+.small{font-size:15px;color:var(--plum-soft)}
+button{font:600 22px var(--font-display);border:0;border-radius:20px;padding:10px 20px;margin:6px 6px 6px 0;background:var(--pink);color:#fff;min-height:64px;box-shadow:0 5px 0 var(--pink-deep)}
+button:active{transform:translateY(5px);box-shadow:none}
+button.soft{background:#fff;color:var(--plum);box-shadow:0 5px 0 var(--petal)}
+button:disabled{opacity:.4}
+.voice{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:#fff;border-radius:20px;padding:10px 14px;margin:10px 0;border:3px solid transparent}
+.voice.on{border-color:var(--pink)}
+.voice b{font:600 22px var(--font-display);flex:1 1 220px}
+.voice span{font-size:14px;color:var(--plum-soft);display:block}
+#log{font-size:15px;color:var(--plum-soft);white-space:pre-line;background:#fff;border-radius:16px;padding:12px;margin-top:20px}
+#rate{width:240px;vertical-align:middle}
+</style>
+</head>
+<body>
+<main>
+<div class="nav"><a href="../" aria-label="Home"><img src="../assets/icons/icon-home.png" alt=""></a></div>
+<h1>French voice and recording test</h1>
+<p class="small">Grown-up test page. Turn the iPad volume up. About 3 minutes.</p>
+
+<h2>1. French voices on this iPad</h2>
+<p>Tap Play on each one. Tap "Use this one" on the best. Your pick is saved for the app.</p>
+<p>Speed <input id="rate" type="range" min="0.6" max="1.1" step="0.05" value="0.85"> <b id="rateV">0.85</b></p>
+<div id="voices"><p class="small">Looking for voices...</p></div>
+
+<h2>2. Record and play back</h2>
+<p>Tap Record, say "la licorne", tap Stop. Then Play mine.</p>
+<button id="rec">Record</button><button id="stop" disabled>Stop</button><button id="play" class="soft" disabled>Play mine</button>
+
+<h2>3. The parrot round trip</h2>
+<p>This is the real game loop: the voice speaks, you record, then the voice speaks again. Listen for whether the voice gets quiet after recording.</p>
+<button id="both" class="soft">Voice, then me, then voice</button>
+
+<div id="log"></div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const log=m=>{$('log').textContent+=m+'\n'};
+const KEY='fr-voice';
+const SAMPLE='Bonjour Charlie ! Voici une licorne. La licorne est rose.';
+let voices=[],chosen=localStorage.getItem(KEY)||'';
+log('Device: '+navigator.userAgent.replace(/^Mozilla\/5.0 /,''));
+log('Home screen mode: '+(navigator.standalone?'yes':'no'));
+log('speechSynthesis: '+('speechSynthesis' in window?'yes':'NO'));
+log('MediaRecorder: '+('MediaRecorder' in window?'yes':'NO'));
+
+$('rate').oninput=()=>$('rateV').textContent=$('rate').value;
+
+function say(text,voice){return new Promise(res=>{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='fr-FR';u.rate=+$('rate').value;
+  if(voice)u.voice=voice;
+  u.onend=()=>res(true);u.onerror=e=>{log('Speak error: '+e.error);res(false)};
+  speechSynthesis.speak(u);
+})}
+
+function render(){
+  const all=speechSynthesis.getVoices();
+  voices=all.filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>(b.lang==='fr-FR')-(a.lang==='fr-FR')||a.name.localeCompare(b.name));
+  if(!all.length)return;
+  const box=$('voices');box.innerHTML='';
+  if(!voices.length){box.innerHTML='<p><b>No French voices found.</b> Settings, Accessibility, Spoken Content, Voices, French, download one.</p>';log('Voices total: '+all.length+', French: 0');return}
+  log('Voices total: '+all.length+', French: '+voices.length);
+  voices.forEach(v=>{
+    const d=document.createElement('div');d.className='voice'+(v.voiceURI===chosen?' on':'');
+    d.innerHTML='<b>'+v.name+'<span>'+v.lang+(v.localService?' , on device':' , online')+(v.default?' , default':'')+'</span></b>';
+    const p=document.createElement('button');p.className='soft';p.textContent='Play';p.onclick=()=>say(SAMPLE,v);
+    const u=document.createElement('button');u.textContent=v.voiceURI===chosen?'Picked':'Use this one';
+    u.onclick=()=>{chosen=v.voiceURI;localStorage.setItem(KEY,chosen);log('Picked: '+v.name+' ('+v.lang+')');render()};
+    d.append(p,u);box.append(d);
+  });
+}
+render();speechSynthesis.onvoiceschanged=render;setTimeout(render,800);setTimeout(render,2500);
+const pick=()=>voices.find(v=>v.voiceURI===chosen)||voices[0];
+
+let rec,chunks=[],url,stream;
+const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+log('Record format: '+(mime||'browser default'));
+
+async function startRec(){
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  chunks=[];rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const done=new Promise(r=>rec.onstop=()=>{
+    stream.getTracks().forEach(t=>t.stop());
+    const blob=new Blob(chunks,{type:rec.mimeType||mime});
+    if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
+    log('Recorded '+(blob.size/1024).toFixed(1)+' KB ('+blob.type+')');r()});
+  rec.start();return done;
+}
+function playMine(){return new Promise(r=>{const a=new Audio(url);a.onended=()=>r(true);a.onerror=()=>{log('Playback FAILED');r(false)};a.play().catch(e=>{log('Playback FAILED: '+e.message);r(false)})})}
+
+let pending;
+$('rec').onclick=async()=>{try{pending=startRec();await new Promise(r=>setTimeout(r,50));$('rec').disabled=true;$('stop').disabled=false;log('Mic OK, recording...')}catch(e){log('Mic FAILED: '+e.name+' '+e.message)}};
+$('stop').onclick=async()=>{rec.stop();await pending;$('rec').disabled=false;$('stop').disabled=true;$('play').disabled=false};
+$('play').onclick=async()=>{if(await playMine())log('Playback OK')};
+
+$('both').onclick=async()=>{
+  const b=$('both');b.disabled=true;
+  try{
+    await say('Dis avec moi : la licorne',pick());
+    log('Round trip: recording 3 seconds, say "la licorne"');b.textContent='Say it now...';
+    const p=startRec();
+    await new Promise(r=>setTimeout(r,3000));
+    rec.stop();await p;
+    b.textContent='Listening...';
+    await playMine();
+    await say('Bravo ! La licorne.',pick());
+    log('Round trip done. Was the second voice as loud as the first?');
+  }catch(e){log('Round trip FAILED: '+e.name+' '+e.message)}
+  b.disabled=false;b.textContent='Voice, then me, then voice';
+};
+}
+</script>
+</body>
+</html>
